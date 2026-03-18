@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Animated I–V Characteristics of Solar Cell</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f8;
+    padding:30px;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:30px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:14px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+
+h1{text-align:center;}
+
+input,button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    font-size:16px;
+    border-radius:8px;
+}
+
+button{
+    background:linear-gradient(135deg,#ff512f,#f09819);
+    color:white;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.values{
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.description{
+    margin-top:25px;
+    font-size:15px;
+    line-height:1.6;
+}
+.description h3{
+    margin-bottom:5px;
+    color:#333;
+}
+
+#audioBtn{
+    background: linear-gradient(135deg,#4caf50,#087f23);
+    color:white;
+    font-size:16px;
+    margin-top:10px;
+}
+
+.highlight{
+    background-color:#fff3b0;
+    transition: background 0.3s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card" id="chartCard">
+<canvas id="ivChart"></canvas>
+</div>
+
+<div class="card" id="contentCard">
+<h1>I–V characteristics of a solar cell and determine its fill factor and efficiency</h1>
+
+<label>Light Intensity (lux)</label>
+<input type="number" id="intensity" value="100">
+
+<label>Open Circuit Voltage Voc (V)</label>
+<input type="number" id="voc" value="0.6" step="0.01">
+
+<label>Short Circuit Current Isc (A)</label>
+<input type="number" id="isc" value="4" step="0.1">
+
+<button onclick="simulate()">▶ Start Animation</button>
+<button id="audioBtn">▶ Play Audio</button>
+
+<div class="values" id="output"></div>
+
+<div class="description">
+<h3>Aim</h3>
+<p>To study the I–V characteristics of a solar cell and determine its fill factor and efficiency.</p>
+
+<h3>Principle</h3>
+<p>A solar cell converts light energy into electrical energy based on the photovoltaic effect. When light falls on the p–n junction, electron–hole pairs are generated, producing a current. The relationship between output current and output voltage gives the I–V characteristic curve</p>
+
+<h3>Procedure</h3>
+<p>
+1. Place the solar cell under a suitable light source and measure the light intensity using a lux meter.<br>
+2. Set the variable resistor to minimum resistance (short circuit condition) and note the current using an ammeter while the voltage is approximately zero.<br>
+3. Set the variable resistor to maximum resistance (open circuit condition) and note the voltage using a voltmeter while the current becomes zero.<br>
+4. Gradually vary the resistance and record the corresponding values of voltage and current.<br>
+5. Repeat the observations until open circuit conditions are reached.<br>
+6. Plot a graph between output voltage (X-axis) and output current (Y-axis).
+</p>
+
+<h3>Result</h3>
+<p>The I–V characteristic curve of the solar cell is obtained. The maximum power point (P<sub>max</sub>) is marked on the graph, indicating the operating point where the solar cell delivers maximum power.</p>
+</div>
+</div>
+</div>
+
+<script>
+let chart;
+let interval;
+
+function simulate(){
+    if(interval) clearInterval(interval);
+
+    const intensity = Number(document.getElementById("intensity").value);
+    const Voc = Number(document.getElementById("voc").value);
+    const Isc = Number(document.getElementById("isc").value);
+
+    let fullV = [];
+    let fullI = [];
+    let fullP = [];
+
+    for(let v = 0; v <= Voc; v += 0.01){
+        let i = Isc * (1 - Math.pow(v / Voc, 2));
+        if(i < 0) i = 0;
+        fullV.push(v);
+        fullI.push(i);
+        fullP.push(v * i);
+    }
+
+    let Pmax = Math.max(...fullP);
+    let pIndex = fullP.indexOf(Pmax);
+
+    let V = [];
+    let I = [];
+
+    if(chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("ivChart"),{
+        type:'line',
+        data:{
+            labels:V,
+            datasets:[{
+                label:'I–V Curve',
+                data:I,
+                borderColor:'black',
+                tension:0.4,
+                pointRadius:0
+            }]
+        },
+        options:{
+            animation:false,
+            scales:{
+                x:{title:{display:true,text:'Voltage (V)'}},
+                y:{title:{display:true,text:'Current (A)'}}
+            }
+        }
+    });
+
+    let i = 0;
+    interval = setInterval(()=>{
+        if(i < fullV.length){
+            V.push(fullV[i]);
+            I.push(fullI[i]);
+            chart.update();
+            i++;
+        } else {
+            clearInterval(interval);
+
+            chart.data.datasets.push({
+                label:'Pmax',
+                data:fullV.map((v,idx)=> idx === pIndex ? fullI[idx] : null),
+                pointBackgroundColor:'red',
+                pointRadius:7,
+                showLine:false
+            });
+
+            chart.update();
+
+            let FF = Pmax / (Voc * Isc);
+            let Pin = intensity * 0.006 * 17.9 * 21.2;
+            let efficiency = (Pmax / Pin) * 100;
+
+            document.getElementById("output").innerHTML =
+                `I<sub>SC</sub> = ${Isc.toFixed(2)} A<br>
+                 V<sub>OC</sub> = ${Voc.toFixed(2)} V<br>
+                 P<sub>max</sub> = ${Pmax.toFixed(2)} W<br>
+                 P<sub>in</sub> = ${Pin.toFixed(2)} W<br>
+                 Fill Factor (FF) = ${FF.toFixed(2)}<br>
+                 Efficiency (η) = ${efficiency.toFixed(2)} %`;
+        }
+    }, 50);
+}
+
+// Audio functionality (female voice, voicesloaded fix)
+const audioBtn = document.getElementById("audioBtn");
+let speaking = false;
+let utterance;
+
+let synth = window.speechSynthesis;
+let voices = [];
+
+function loadVoices() {
+    voices = synth.getVoices();
+}
+loadVoices();
+if(synth.onvoiceschanged !== undefined){
+    synth.onvoiceschanged = loadVoices;
+}
+
+audioBtn.addEventListener("click", async ()=>{
+    if(!speaking){
+        speaking = true;
+        audioBtn.textContent = "⏹ Stop Audio";
+
+        const sections = [];
+        const heading = document.querySelector("#contentCard h1");
+        sections.push({el: heading, text: heading.innerText});
+        const outputValues = document.getElementById("output");
+        if(outputValues.innerText.trim() !== "") sections.push({el: outputValues, text: outputValues.innerText});
+        const descItems = document.querySelectorAll("#contentCard .description h3, #contentCard .description p");
+        descItems.forEach(el=>sections.push({el: el, text: el.innerText}));
+
+        let femaleVoice = voices.find(v=>v.name.toLowerCase().includes("female") || v.name.toLowerCase().includes("zira") || v.name.toLowerCase().includes("susan"));
+        if(!femaleVoice) femaleVoice = voices[0];
+
+        for(const sec of sections){
+            if(!speaking) break;
+            sec.el.classList.add("highlight");
+            sec.el.scrollIntoView({behavior:"smooth", block:"center"});
+
+            utterance = new SpeechSynthesisUtterance(sec.text);
+            utterance.voice = femaleVoice;
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            utterance.lang = 'en-US';
+
+            const promise = new Promise(resolve=>{ utterance.onend = resolve; synth.speak(utterance); });
+            await promise;
+            sec.el.classList.remove("highlight");
+        }
+
+        speaking = false;
+        audioBtn.textContent = "▶ Play Audio";
+
+    } else {
+        synth.cancel();
+        speaking = false;
+        audioBtn.textContent = "▶ Play Audio";
+        document.querySelectorAll(".highlight").forEach(el=>el.classList.remove("highlight"));
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hall Effect Experiment</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f7fa;
+  margin: 0;
+  padding: 0;
+  height:100vh;
+  overflow:hidden;
+}
+
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+.left-panel {
+  flex: 1;
+  padding: 20px;
+  border-right: 2px solid #0077cc;
+  background: #e6f0ff;
+  box-sizing: border-box;
+  height:100vh;
+  overflow-y:auto;
+}
+
+.right-panel {
+  flex: 1;
+  padding: 20px;
+  background: #f0f7ff;
+  box-sizing: border-box;
+  height:100vh;
+  overflow-y: auto;
+}
+
+h2, h3 {
+  color: #003366;
+}
+
+.section {
+  background: #eef4ff;
+  padding: 12px;
+  border-left: 5px solid #0077cc;
+  margin-bottom: 15px;
+}
+
+input {
+  width: 180px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 2px solid #0077cc;
+  border-radius: 8px;
+  outline: none;
+  transition: all 0.4s ease;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  background: linear-gradient(180deg, #f0f8ff, #eaf4ff);
+  font-weight: bold;
+}
+
+input:focus {
+  border-color: #00aaff;
+  box-shadow: 0 0 12px rgba(0,170,255,0.6);
+  transform: scale(1.06);
+}
+
+.sim-btn {
+  background: linear-gradient(135deg, #0077cc, #00aaff);
+  color: white;
+  font-size: 16px;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  transition: all 0.3s ease;
+}
+
+.sim-btn:hover {
+  transform: scale(1.1);
+}
+
+#result {
+  margin-top: 15px;
+  background: white;
+  padding: 10px;
+  border-left: 4px solid #28a745;
+}
+
+canvas {
+  background: white;
+  border: 1px solid #333;
+  margin-top: 20px;
+  max-width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="left-panel">
+<h2>Hall Effect Simulation</h2>
+
+<div class="section">
+<h3>INPUT PARAMETERS</h3>
+
+<label>Magnetic Field B (Tesla)</label><br>
+<input type="number" id="field" value="0.5"><br>
+
+<label>Thickness t (m)</label><br>
+<input type="number" id="thickness" value="0.001"><br>
+
+<label>Resistivity ρ (Ω·m)</label><br>
+<input type="number" id="rho" value="0.01"><br>
+
+<label>Hall Voltage V<sub>H</sub> (V)</label><br>
+<input type="number" id="voltage" value="0.01"><br><br>
+
+<button class="sim-btn" onclick="simulateHall()">▶ Simulate Experiment</button>
+</div>
+
+<div id="result" class="section"></div>
+
+<canvas id="hallChart" width="600" height="350"></canvas>
+</div>
+
+<div class="right-panel" id="theoryContent">
+
+<div class="section">
+<h3>AIM</h3>
+<p>To study the Hall Effect and determine:</p>
+<ul>
+<li>Hall coefficient (R<sub>H</sub>)</li>
+<li>Carrier concentration (n)</li>
+<li>Carrier mobility (μ)</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>APPARATUS REQUIRED</h3>
+<ul>
+<li>Hall Effect setup</li>
+<li>Electromagnet</li>
+<li>DC power supply</li>
+<li>Hall probe</li>
+<li>Gauss meter</li>
+<li>Micrometer screw gauge</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>FORMULAE</h3>
+<ul>
+<li>Hall Voltage: <b>V<sub>H</sub> = (R<sub>H</sub> × I × B) / t</b></li>
+<li>Hall Coefficient: <b>R<sub>H</sub> = (V<sub>H</sub> × t) / (I × B)</b></li>
+<li>Carrier Concentration: <b>n = 1 / (R<sub>H</sub> × q)</b></li>
+<li>Mobility: <b>μ = R<sub>H</sub> / ρ</b></li>
+<li>Slope of V vs I: <b>Slope = ΔV / ΔI</b></li>
+</ul>
+</div>
+
+<div class="section">
+<h3>PROCEDURE</h3>
+<ol>
+<li>Initially set the constant current power supply to zero and measure the magnetic field using the Gauss meter. This is known as zero Gauss error.</li>
+<li>Fix the distance between the electromagnet poles using a cuboid and measure the distance using a vernier caliper.</li>
+<li>Change the constant current and measure the magnetic field using the Gauss meter. Tabulate the readings.</li>
+<li>Fix the Hall current to the sample (e.g., 2 mA) and measure the Hall voltage by placing the Hall probe between the electromagnet poles for each value of constant current.</li>
+<li>Repeat the experiment for three different distances between the electromagnet poles.</li>
+<li>Using the formulae, calculate the Hall coefficient, carrier concentration, and carrier mobility.</li>
+</ol>
+</div>
+
+<div class="section">
+<h3>RESULT</h3>
+<p>The Hall coefficient, carrier concentration, and carrier mobility of the semiconductor are determined from the experiment. The slope of the Hall voltage vs Hall current graph gives the Hall coefficient, which is then used to calculate the carrier concentration and mobility.</p>
+</div>
+
+<div class="section" style="text-align:center;">
+<h3>🔊 Audio Explanation</h3>
+<button class="sim-btn" onclick="speakTheory()">▶ Play</button>
+<button class="sim-btn" onclick="stopSpeech()" style="margin-left:10px;">⏸ Pause / Stop</button>
+</div>
+
+</div>
+</div>
+
+<script>
+let chart;
+
+function simulateHall() {
+const B = parseFloat(field.value);
+const t = parseFloat(thickness.value);
+const Vh = parseFloat(voltage.value);
+const rho = parseFloat(document.getElementById("rho").value);
+
+const q = 1.6e-19;
+const I0 = 0.5;
+
+const Rh = (Vh * t) / (I0 * B);
+const n = 1 / (Rh * q);
+const mu = Rh / rho;
+
+let Ivals = [], Vvals = [];
+for (let i = 1; i <= 10; i++) {
+let I = i * 0.1;
+Ivals.push(I);
+Vvals.push((Rh * I * B) / t);
+}
+
+document.getElementById("result").innerHTML =
+`Hall Coefficient = ${Rh.toExponential(2)} m³/C<br>
+Carrier Concentration = ${n.toExponential(2)} m⁻³<br>
+Mobility = ${mu.toExponential(2)} m²/V·s`;
+
+if (chart) chart.destroy();
+chart = new Chart(hallChart, {
+type: "line",
+data: {
+labels: Ivals,
+datasets: [{
+label: "Hall Voltage vs Current",
+data: Vvals,
+borderColor: "blue",
+borderWidth: 2
+}]
+}
+});
+}
+
+function speakTheory() {
+const text = document.getElementById("theoryContent").innerText;
+const speech = new SpeechSynthesisUtterance(text);
+speech.lang = "en-US";
+window.speechSynthesis.cancel();
+window.speechSynthesis.speak(speech);
+}
+
+function stopSpeech() {
+window.speechSynthesis.cancel();
+}
+</script>
+
+</body>
+</html>

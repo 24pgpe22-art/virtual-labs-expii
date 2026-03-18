@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Damped Spring–Mass System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  background: #020617;
+  color: white;
+  font-family: Arial;
+  padding: 20px;
+  margin: 0;
+}
+
+h2 {
+  text-align: center;
+  color: #38bdf8;
+  margin-bottom: 20px;
+}
+
+.main-container {
+  display: flex;
+  gap: 20px;
+}
+
+.simulation-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.controls {
+  width: 320px;
+  background: #0f172a;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 0 15px rgba(56,189,248,0.25);
+  margin-bottom: 25px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+}
+
+.input-group label {
+  font-size: 14px;
+  color: #94a3b8;
+  margin-bottom: 5px;
+}
+
+.input-group input {
+  padding: 10px;
+  font-size: 15px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #020617;
+  color: white;
+  outline: none;
+}
+
+button {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: white;
+  font-size: 18px;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  width: 100%;
+  transition: 0.3s;
+  margin-top:10px;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+#audioBtn{
+    background: linear-gradient(135deg,#4caf50,#087f23);
+    font-size:16px;
+}
+
+/* highlight */
+.highlight{
+    background-color:#fff3b0;
+    transition: background 0.3s;
+    color:black;
+}
+
+/* 🔥 CHANGED ONLY HERE */
+.simulation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.simulation canvas {
+  width: 100%;
+  height: 300px;
+  background: white;
+  border-radius: 10px;
+}
+
+.theory-section {
+  flex: 1;
+  background: #0f172a;
+  padding: 20px;
+  border-radius: 15px;
+  border: 1px solid #334155;
+  box-shadow: 0 0 12px rgba(56,189,248,0.25);
+  max-height: 700px;
+  overflow-y: auto;
+}
+
+.theory-section h3 {
+  color: #38bdf8;
+}
+
+.theory-section p,
+.theory-section li {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Damped Spring–Mass System</h2>
+
+<div class="main-container">
+
+<div class="simulation-section">
+<div class="controls">
+
+<div class="input-group">
+<label>Mass (kg)</label>
+<input type="number" id="d_mass" value="1" step="0.1">
+</div>
+
+<div class="input-group">
+<label>Spring Constant k (N/m)</label>
+<input type="number" id="d_k" value="100">
+</div>
+
+<div class="input-group">
+<label>Damping Coefficient b</label>
+<input type="number" id="d_b" value="0.5" step="0.1">
+</div>
+
+<div class="input-group">
+<label>Amplitude (m)</label>
+<input type="number" id="d_amp" value="0.2" step="0.01">
+</div>
+
+<button onclick="simulateDampedSpring()">SIMULATE</button>
+<button id="audioBtn">▶ Play Audio</button>
+
+</div>
+
+<div class="simulation">
+<canvas id="d_chart"></canvas>
+<canvas id="d_anim"></canvas>
+</div>
+</div>
+
+<div class="theory-section">
+
+<h3>Aim</h3>
+<p>To study the motion of a damped spring–mass system and observe how damping affects oscillatory motion.</p>
+
+<h3>Apparatus</h3>
+<ul>
+<li>Spring</li>
+<li>Mass</li>
+<li>Damping device</li>
+<li>Stopwatch</li>
+<li>Measuring scale</li>
+<li>Computer</li>
+</ul>
+
+<h3>Formulas</h3>
+<ul>
+<li>Natural frequency: ω₀ = √(k/m)</li>
+<li>Damping coefficient: γ = b / (2m)</li>
+<li>Damped displacement: x(t) = A e^-γt cos(ω₀t)</li>
+</ul>
+
+<h3>Procedure</h3>
+<ol>
+<li>Suspend a spring vertically from a rigid support.</li>
+<li>Attach a known mass to the spring.</li>
+<li>Displace the mass slightly from its mean position.</li>
+<li>Release the mass gently without applying extra force.</li>
+<li>Allow the system to oscillate in the presence of damping.</li>
+<li>Observe the decrease in amplitude with time.</li>
+<li>Measure the displacement at regular time intervals.</li>
+<li>Repeat the experiment for different values of mass or damping.</li>
+<li>Plot a graph between displacement and time.</li>
+<li>Study how damping affects the oscillatory motion.</li>
+</ol>
+<h3>Result</h3>
+<p>The system exhibits damped oscillations and amplitude decreases exponentially with time.</p>
+
+</div>
+</div>
+
+<script>
+let chart;
+
+function simulateDampedSpring() {
+
+const m = Number(document.getElementById("d_mass").value);
+const k = Number(document.getElementById("d_k").value);
+const b = Number(document.getElementById("d_b").value);
+const A = Number(document.getElementById("d_amp").value);
+
+const omega0 = Math.sqrt(k/m);
+const gamma = b/(2*m);
+
+let t = [];
+let x = [];
+
+for(let i=0;i<150;i++){
+let time=i*0.05;
+t.push(time);
+x.push(A*Math.exp(-gamma*time)*Math.cos(omega0*time));
+}
+
+if(chart) chart.destroy();
+
+chart=new Chart(document.getElementById("d_chart"),{
+type:"line",
+data:{
+labels:[],
+datasets:[{
+label:"Displacement (m)",
+data:[],
+borderColor:"blue",
+fill:false
+}]
+},
+options:{
+animation:false,
+scales:{
+x:{title:{display:true,text:"Time (s)"}},
+y:{title:{display:true,text:"Displacement (m)"}}
+}
+}
+});
+
+let i=0;
+function animateGraph(){
+if(i<t.length){
+chart.data.labels.push(t[i].toFixed(2));
+chart.data.datasets[0].data.push(x[i]);
+chart.update();
+i++;
+setTimeout(animateGraph,40);
+}
+}
+animateGraph();
+animateMass(x);
+}
+
+function animateMass(x){
+
+const canvas=document.getElementById("d_anim");
+const ctx=canvas.getContext("2d");
+let i=0;
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+const cx=canvas.width/2;
+const supportY=30;
+const scale=canvas.height/2.5;
+const posY=supportY+x[i]*scale+50;
+
+ctx.fillStyle="black";
+ctx.fillRect(cx-40,supportY-10,80,8);
+
+ctx.beginPath();
+ctx.moveTo(cx,supportY);
+ctx.lineTo(cx,posY);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.arc(cx,posY+18,15,0,Math.PI*2);
+ctx.fillStyle="red";
+ctx.fill();
+
+i=(i+1)%x.length;
+requestAnimationFrame(draw);
+}
+draw();
+}
+
+const audioBtn=document.getElementById("audioBtn");
+let speaking=false;
+let synth=window.speechSynthesis;
+let voices=[];
+
+function loadVoices(){voices=synth.getVoices();}
+loadVoices();
+if(synth.onvoiceschanged!==undefined){
+synth.onvoiceschanged=loadVoices;
+}
+
+audioBtn.addEventListener("click",async()=>{
+if(!speaking){
+speaking=true;
+audioBtn.textContent="⏹ Stop Audio";
+
+const sections=[];
+const heading=document.querySelector("h2");
+sections.push({el:heading,text:heading.innerText});
+document.querySelectorAll(".theory-section h3,.theory-section p,.theory-section li")
+.forEach(el=>sections.push({el:el,text:el.innerText}));
+
+let femaleVoice=voices.find(v=>v.name.toLowerCase().includes("zira")||v.name.toLowerCase().includes("susan"));
+if(!femaleVoice) femaleVoice=voices[0];
+
+for(const sec of sections){
+if(!speaking) break;
+sec.el.classList.add("highlight");
+sec.el.scrollIntoView({behavior:"smooth",block:"center"});
+let utterance=new SpeechSynthesisUtterance(sec.text);
+utterance.voice=femaleVoice;
+utterance.lang='en-US';
+await new Promise(resolve=>{utterance.onend=resolve;synth.speak(utterance);});
+sec.el.classList.remove("highlight");
+}
+
+speaking=false;
+audioBtn.textContent="▶ Play Audio";
+
+}else{
+synth.cancel();
+speaking=false;
+audioBtn.textContent="▶ Play Audio";
+document.querySelectorAll(".highlight").forEach(el=>el.classList.remove("highlight"));
+}
+});
+</script>
+
+</body>
+</html>

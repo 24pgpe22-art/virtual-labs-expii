@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Circular Aperture Diffraction – Animated Graph</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#e8eef7,#fdfefe);
+  margin: 0;
+  padding: 20px;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+/* Layout */
+.main-container {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* LEFT PANEL */
+.left-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Controls */
+.controls {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Animated Input Box */
+.input-box {
+  position: relative;
+}
+
+.input-box input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid #ccc;
+  font-size: 16px;
+  transition: 0.4s;
+}
+
+.input-box label {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: #777;
+  font-size: 14px;
+  transform: translateY(-50%);
+  background: white;
+  padding: 0 5px;
+  pointer-events: none;
+  transition: 0.3s;
+}
+
+.input-box input:focus,
+.input-box input:valid {
+  border-color: #007bff;
+  box-shadow: 0 0 10px rgba(0,123,255,0.4);
+}
+
+.input-box input:focus + label,
+.input-box input:valid + label {
+  top: -8px;
+  color: #007bff;
+  font-weight: bold;
+}
+
+/* Button */
+.controls button {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg,#007bff,#00c6ff);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.controls button:hover {
+  transform: scale(1.05);
+}
+
+/* Output */
+.output {
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+canvas {
+  border: 1px solid #ccc;
+  display: block;
+  margin: auto;
+}
+
+.result {
+  text-align: center;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+  flex: 1;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+.right-panel h3 {
+  color: #007bff;
+}
+
+.audio-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.audio-controls button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #28a745;
+  color: white;
+  cursor: pointer;
+}
+
+.audio-controls button.stop {
+  background: #dc3545;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Circular Aperture Diffraction – Airy Disc Pattern</h2>
+
+<div class="main-container">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="controls">
+
+      <div class="input-box">
+        <input type="number" id="lambda" value="532" required>
+        <label>Wavelength λ (nm)</label>
+      </div>
+
+      <div class="input-box">
+        <input type="number" id="diameter" value="200" required>
+        <label>Aperture Diameter d (μm)</label>
+      </div>
+
+      <div class="input-box">
+        <input type="number" id="distance" value="0.3" step="0.01" required>
+        <label>Screen Distance D (m)</label>
+      </div>
+
+      <button onclick="start()">Animate Diffraction</button>
+    </div>
+
+    <div class="output">
+      <canvas id="graph" width="500" height="300"></canvas>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel" id="theory">
+    <h3>Aim</h3>
+    <p>To study the diffraction pattern produced by a circular aperture.</p>
+ <h3>Theory</h3>
+<p>Diffraction is a phenomenon that occurs when light waves pass through a small opening or around an obstacle. When monochromatic light passes through a circular aperture, it does not produce a simple bright spot on the screen. Instead, a characteristic diffraction pattern consisting of a bright central spot surrounded by concentric rings is formed. This pattern is known as the Airy pattern, and the bright central region is called the Airy disc.
+The formation of the Airy disc can be explained using wave optics and the principle of interference. The radius of the central bright spot depends on the wavelength of light and the diameter of the aperture.<p>
+<p>The angular radius of the first dark ring is given by<p>
+<p>θ=1.22 * λ / D<p>
+<p>where<p>
+<p>λ is the wavelength of light and<p>
+<p>D is the diameter of the aperture.<p>
+<p>This concept is important in determining the resolving power of optical instruments such as microscopes and telescopes.<p>
+ 
+
+
+    <h3>Procedure</h3>
+
+<p><strong>(i) To determine the diameter of the aperture:</strong></p>
+<ol>
+    <li>Set up the laser, circular aperture, and screen in a straight line.</li>
+    <li>Ensure the laser beam passes centrally through the aperture.</li>
+    <li>Measure the distance between the aperture and screen.</li>
+    <li>Observe the diffraction pattern on the screen and measure the diameter of the Airy disc.</li>
+    <li>Use the formula to calculate the aperture diameter.</li>
+</ol>
+
+<p><strong>(ii) To study the intensity profile of the Airy disc:</strong></p>
+<ol>
+    <li>Mount the LDR on the travelling microscope and connect it using IC 741 and resistors.</li>
+    <li>Align the laser beam to pass through the aperture and fall on the center of the LDR.</li>
+    <li>Adjust the LDR position to get maximum voltage reading on the multimeter.</li>
+    <li>Note the initial position of LDR using the travelling microscope.</li>
+    <li>Move the LDR horizontally and vertically, recording voltage and position at regular intervals to cover the entire Airy disc.</li>
+    <li>Plot the intensity curve to obtain the Airy disc pattern.</li>
+    <li>Repeat the procedure for another circular aperture of unknown diameter.</li>
+</ol>    <h3>Result</h3>
+    <p id="text-result">First minima displacement will appear here.</p>
+
+    <div class="audio-controls">
+      <button onclick="readTheory()">🔊 Read Theory</button>
+      <button class="stop" onclick="stopSpeech()">⛔ Stop</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById("graph");
+const ctx = canvas.getContext("2d");
+
+let animationFrame;
+let step = 0;
+let lambda, d, D;
+
+/* Draw Axes */
+function drawAxes() {
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 1;
+
+  ctx.beginPath();
+  ctx.moveTo(50, 20);
+  ctx.lineTo(50, 260);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(50, 260);
+  ctx.lineTo(480, 260);
+  ctx.stroke();
+
+  ctx.fillText("Intensity", 10, 20);
+  ctx.fillText("Screen Position", 350, 290);
+}
+
+/* Start Animation */
+function start() {
+  cancelAnimationFrame(animationFrame);
+  step = 0;
+
+  lambda = document.getElementById("lambda").value * 1e-9;
+  d = document.getElementById("diameter").value * 1e-6;
+  D = document.getElementById("distance").value;
+
+  const yMin = (1.22 * D * lambda) / d;
+
+  document.getElementById("result").innerHTML =
+    `First minima displacement y = ${yMin.toExponential(3)} m`;
+
+  document.getElementById("text-result").innerHTML =
+    `First minima displacement y = ${yMin.toExponential(3)} m`;
+
+  animate();
+}
+
+/* Graph Animation */
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawAxes();
+
+  ctx.beginPath();
+  ctx.strokeStyle = "#007bff";
+  ctx.lineWidth = 2;
+
+  for (let x = 0; x < step; x++) {
+    let yPos = (x - 200) * 1e-5;
+    let beta = Math.PI * d * yPos / (lambda * D);
+    let intensity = (beta === 0) ? 1 : Math.pow(Math.sin(beta) / beta, 2);
+
+    let px = 50 + x;
+    let py = 260 - intensity * 180;
+
+    if (x === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+
+  ctx.stroke();
+  step += 2;
+
+  if (step < 400) animationFrame = requestAnimationFrame(animate);
+}
+
+/* Text-to-Speech */
+let speech;
+
+function readTheory() {
+  stopSpeech();
+  const text = document.getElementById("theory").innerText;
+  speech = new SpeechSynthesisUtterance(text);
+  speech.rate = 0.95;
+  speech.pitch = 1;
+  speech.lang = "en-US";
+  window.speechSynthesis.speak(speech);
+}
+
+function stopSpeech() {
+  window.speechSynthesis.cancel();
+}
+
+drawAxes();
+</script>
+
+</body>
+</html>

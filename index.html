@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Physics Simulation</title>
+
+<style>
+/* ================= ORIGINAL BODY (UNCHANGED) ================= */
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+    color:white;
+}
+
+/* ===== Animated Background ===== */
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(56,189,248,0.2), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(250,204,21,0.2), transparent 40%),
+        #020617;
+    animation:bgMove 15s linear infinite alternate;
+    z-index:-2;
+}
+
+@keyframes bgMove{
+    from{background-position:0 0, 0 0;}
+    to{background-position:200px 200px, -200px -200px;}
+}
+
+/* ⭐ Stars */
+.stars{
+    position:fixed;
+    width:200%;
+    height:200%;
+    top:0;
+    left:0;
+    background:
+        radial-gradient(2px 2px at 20% 30%, white, transparent),
+        radial-gradient(2px 2px at 60% 70%, white, transparent),
+        radial-gradient(2px 2px at 80% 40%, white, transparent),
+        radial-gradient(2px 2px at 30% 80%, white, transparent);
+    animation:starMove 60s linear infinite;
+    opacity:0.3;
+    z-index:-1;
+}
+
+@keyframes starMove{
+    from{transform:translate(0,0);}
+    to{transform:translate(-500px,-500px);}
+}
+
+/* ================= FRONT PAGE OVERLAY ================= */
+.front-overlay{
+    position:fixed;
+    inset:0;
+    background:#020617;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+}
+
+.college-bg{
+    position:absolute;
+    font-size:90px;
+    font-weight:900;
+    letter-spacing:6px;
+    color:rgba(56,189,248,0.06);
+    text-align:center;
+    width:100%;
+}
+
+.front-content{
+    text-align:center;
+    z-index:2;
+}
+
+.front-content h1{
+    font-size:52px;
+    color:#38bdf8;
+    margin-bottom:15px;
+}
+
+.front-content h2{
+    font-size:22px;
+    margin-bottom:40px;
+}
+
+.front-content button{
+    padding:14px 50px;
+    font-size:18px;
+    border:none;
+    border-radius:8px;
+    background:#facc15;
+    cursor:pointer;
+}
+
+.front-content button:hover{
+    background:#fde047;
+    transform:scale(1.05);
+}
+
+.info-box{
+    position:absolute;
+    bottom:30px;
+    right:40px;
+    text-align:right;
+    font-size:14px;
+    line-height:1.8;
+}
+
+.info-box b{
+    color:#facc15;
+}
+
+/* ================= SIDEBAR (UNCHANGED) ================= */
+.sidebar{
+    width:280px;
+    background:#0f172a;
+    padding-top:40px;
+    text-align:center;
+    box-shadow:2px 0 15px rgba(0,0,0,0.6);
+}
+
+.sidebar h2{
+    margin-bottom:40px;
+    color:#38bdf8;
+}
+
+.sidebar button{
+    width:220px;
+    height:50px;
+    margin:15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    background:#38bdf8;
+    color:black;
+    transition:0.3s;
+}
+
+.sidebar button:hover{
+    background:#0ea5e9;
+    transform:scale(1.05);
+}
+
+.sidebar button.active{
+    background:#facc15;
+    box-shadow:0 0 15px #facc15;
+}
+
+/* ================= MAIN AREA ================= */
+.main{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+}
+
+iframe{
+    width:95%;
+    height:90%;
+    border:none;
+    border-radius:10px;
+    background:white;
+}
+
+.back-btn{
+    position:absolute;
+    top:15px;
+    right:20px;
+    width:120px;
+    height:40px;
+    border:none;
+    border-radius:8px;
+    background:#ef4444;
+    color:white;
+    cursor:pointer;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<!-- ================= FRONT PAGE ================= -->
+<div class="front-overlay" id="frontPage">
+
+    <div class="college-bg">LADY DOAK COLLEGE</div>
+
+    <div class="front-content">
+        <h1>Interactive Physics Simulation Lab</h1>
+        <h2>Department of Physics and Research Center</h2>
+        <button onclick="enterLab()">Enter Lab ➜</button>
+    </div>
+
+    <div class="info-box">
+        <b>Students</b><br>
+        R. Dharshana (24PGPE04)<br>
+        P. Dimpal (24PGPE22)
+        <br><br>
+        <b>Guide:</b><br>
+        Dr. M. Sharmila Banu
+    </div>
+
+</div>
+
+<!-- ================= ORIGINAL PAGE ================= -->
+<div class="sidebar">
+    <h2>Interactive Physics Simulation</h2>
+
+    <button onclick="loadExperiment(this,'spring.html','Damped Spring')">Damped harmonic oscillator</button>
+    <button onclick="loadExperiment(this,'new ca.html','Circular Aperture')">Circular Aperture-airy disc pattern </button>
+    <button onclick="loadExperiment(this,'NEW IV.html','I V Characteristics of Solar Cell')">I-V Characteristics of Solar Cell</button>
+    <button onclick="loadExperiment(this,'1.html','Hall Effect')">Hall Effect</button>
+    <button onclick="loadExperiment(this,'tg.html','Tangent Galvanometer')">Horizontal component of Earth’s magnetic field</button>
+
+    <!-- ✅ HOME BUTTON ADDED BELOW EXPERIMENT LIST -->
+    <button onclick="goFrontPage()">🏠 Home</button>
+
+</div>
+
+<div class="main">
+    <button class="back-btn" onclick="goHome()">⬅ Back</button>
+    <iframe id="simulationFrame"></iframe>
+</div>
+
+<script>
+function enterLab(){
+    window.speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(
+        "Now you are entering into the virtual lab."
+    );
+    speech.rate = 1;
+    speech.pitch = 1;
+    window.speechSynthesis.speak(speech);
+
+    setTimeout(()=>{
+        document.getElementById("frontPage").style.display="none";
+    },1200);
+}
+
+function speak(text){
+    window.speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.speak(speech);
+}
+
+function loadExperiment(button,file,name){
+    document.querySelectorAll(".sidebar button")
+        .forEach(b=>b.classList.remove("active"));
+
+    button.classList.add("active");
+    simulationFrame.src=file;
+    document.querySelector(".back-btn").style.display="block";
+    speak("You selected " + name);
+}
+
+function goHome(){
+    simulationFrame.src="";
+    document.querySelector(".back-btn").style.display="none";
+    document.querySelectorAll(".sidebar button")
+        .forEach(b=>b.classList.remove("active"));
+}
+
+/* ✅ FUNCTION ADDED FOR HOME BUTTON */
+function goFrontPage(){
+    simulationFrame.src="";
+    document.getElementById("frontPage").style.display="flex";
+    document.querySelector(".back-btn").style.display="none";
+    document.querySelectorAll(".sidebar button")
+        .forEach(b=>b.classList.remove("active"));
+}
+</script>
+
+</body>
+</html>

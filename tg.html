@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tangent Galvanometer - BH</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* ---------------- BODY ---------------- */
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#dbeafe,#f0f9ff);
+    margin:0;
+    animation:fadeInBody 1s ease-in-out;
+}
+
+@keyframes fadeInBody{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+
+.container{
+    display:flex;
+    height:100vh;
+}
+
+/* ---------------- PANELS ---------------- */
+.left{
+    width:50%;
+    padding:25px;
+    overflow-y:auto;
+    animation:slideLeft 1s ease;
+}
+
+.right{
+    width:50%;
+    padding:25px;
+    background:white;
+    overflow-y:auto;
+    border-left:3px solid #3b82f6;
+    animation:slideRight 1s ease;
+}
+
+@keyframes slideLeft{
+    from{transform:translateX(-40px);opacity:0;}
+    to{transform:translateX(0);opacity:1;}
+}
+
+@keyframes slideRight{
+    from{transform:translateX(40px);opacity:0;}
+    to{transform:translateX(0);opacity:1;}
+}
+
+h2{
+    text-align:center;
+    color:#1e3a8a;
+}
+
+.input-group{
+    margin-bottom:18px;
+}
+
+input{
+    width:200px;
+    padding:10px;
+    border-radius:30px;
+    border:2px solid #3b82f6;
+    outline:none;
+    transition:0.3s;
+    font-size:14px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+input:focus{
+    border-color:#10b981;
+    box-shadow:0 0 15px rgba(16,185,129,0.6);
+    transform:scale(1.05);
+}
+
+/* ---------------- BUTTONS ---------------- */
+button{
+    padding:12px 26px;
+    margin-top:12px;
+    margin-right:10px;
+    font-size:15px;
+    font-weight:bold;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    color:white;
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+    box-shadow:0 8px 20px rgba(37,99,235,0.4);
+    transition:all 0.3s ease;
+}
+
+button:nth-of-type(2){
+    background:linear-gradient(135deg,#10b981,#059669);
+}
+
+table{
+    margin-top:25px;
+    border-collapse:collapse;
+    width:100%;
+    background:white;
+}
+
+th{
+    background:#3b82f6;
+    color:white;
+    padding:10px;
+}
+
+td{
+    padding:8px;
+    text-align:center;
+}
+
+.section{
+    margin-bottom:25px;
+    padding:15px;
+    border-radius:12px;
+    background:#f8fafc;
+}
+
+h3{
+    color:#1e40af;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="left">
+
+<h2>Horizontal Component of Earth's Magnetic Field (B<sub>H</sub>)</h2>
+
+<div class="input-group">
+Number of Turns (N): <br>
+<input type="number" id="turns">
+</div>
+
+<div class="input-group">
+Circumference (m): <br>
+<input type="number" id="circumference">
+</div>
+
+<div class="input-group">
+Current (A): <br>
+<input type="number" id="current">
+</div>
+
+<div class="input-group">
+Deflection θ (degree): <br>
+<input type="number" id="theta">
+</div>
+
+<button onclick="addData()">➕ Add Reading</button>
+<button onclick="calculate()">▶ Simulate</button>
+
+<!-- 🔊 AI VOICE BUTTONS -->
+<br>
+<button onclick="playExperiment()">🔊 Play Experiment</button>
+<button onclick="stopExperiment()">⏹ Stop</button>
+
+<table id="dataTable">
+<tr>
+<th>I (A)</th>
+<th>θ (deg)</th>
+<th>tanθ</th>
+<th>k = I / tanθ</th>
+</tr>
+</table>
+
+<h3 id="result"></h3>
+
+<div id="chartContainer">
+<canvas id="graph"></canvas>
+</div>
+
+</div>
+
+<div class="right">
+<div class="section"><h3>Aim</h3><p>To determine the horizontal component of the Earth’s magnetic field using a Tangent Galvanometer.</p></div>
+
+<div class="section"><h3>Apparatus Required</h3>
+<p>Tangent Galvanometer, Ammeter, Rheostat, Battery, Plug key, Compass needle and wires.</p></div>
+
+<div class="section"><h3>Formula</h3>
+<p>r = C/2π (m)</p>
+<p>k = I/tanθ (A)</p>
+<p>B<sub>H</sub> = (μ<sub>0</sub> N k)/(2r) (Tesla)</p></div>
+
+<div class="section"><h3>Procedure</h3>
+<p>
+1.The apparatus was set up and preliminary adjustments were made.<br>
+2.The number of turns (N) of the coil was selected and the circuit was switched on.<br>
+3.The current was adjusted so that the deflection of the aluminium pointer was between 30° and 60°.<br>
+4.The deflections θ₁ and θ₂ were noted from both ends of the pointer.<br>
+5.The current direction was reversed using the commutator and the deflections θ₃ and θ₄ were noted.<br>
+6.The mean deflection θ was calculated.<br>
+7.The reduction factor (k) was calculated for each observation.<br>
+8.The experiment was repeated for different current values and readings were tabulated.<br>
+9.The radius of the coil was determined by measuring its circumference using a thread.<br>
+10.Using the values of r, N and k, the horizontal component of Earth’s magnetic field (Bₕ) was calculated.<br>
+</p>
+</div>
+
+<div class="section"><h3>Result</h3>
+<p>The horizontal component of Earth’s magnetic field is determined experimentally.</p></div>
+
+</div>
+</div>
+
+<script>
+let readings = [];
+let chart;
+
+function addData(){
+    let I = parseFloat(document.getElementById("current").value);
+    let theta = parseFloat(document.getElementById("theta").value);
+    if(isNaN(I) || isNaN(theta)) return;
+
+    let tanTheta = Math.tan(theta * Math.PI / 180);
+    let k = I / tanTheta;
+
+    readings.push({I, theta, k});
+    let row = document.getElementById("dataTable").insertRow(-1);
+    row.innerHTML = `<td>${I}</td><td>${theta}</td><td>${tanTheta.toFixed(3)}</td><td>${k.toFixed(3)}</td>`;
+}
+
+function calculate(){
+    if(readings.length === 0) return;
+
+    let N = parseFloat(document.getElementById("turns").value);
+    let C = parseFloat(document.getElementById("circumference").value);
+    let r = C / (2 * Math.PI);
+    let avgK = readings.reduce((s,r)=>s+r.k,0) / readings.length;
+    let mu0 = 4 * Math.PI * 1e-7;
+    let BH = (mu0 * N * avgK) / (2 * r);
+
+    document.getElementById("result").innerText =
+        `Bₕ = ${BH.toExponential(3)} Tesla`;
+
+    drawGraph();
+}
+
+function drawGraph(){
+    let ctx = document.getElementById("graph").getContext("2d");
+    if(chart) chart.destroy();
+    chart = new Chart(ctx,{
+        type:'line',
+        data:{
+            labels: readings.map(r=>r.theta),
+            datasets:[{
+                label:'Current vs Deflection',
+                data: readings.map(r=>r.I),
+                borderWidth:2,
+                fill:false
+            }]
+        }
+    });
+}
+
+/* 🔊 AI SPEECH SYNTHESIS */
+function playExperiment(){
+    let text = document.body.innerText;
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.rate = 0.9;
+    speech.pitch = 1;
+    speech.lang = "en-US";
+    window.speechSynthesis.speak(speech);
+}
+
+function stopExperiment(){
+    window.speechSynthesis.cancel();
+}
+</script>
+
+</body>
+</html>
